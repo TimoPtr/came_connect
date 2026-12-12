@@ -164,7 +164,9 @@ class BptTransportTests(unittest.IsolatedAsyncioTestCase):
 
         response = self.client._recv_sip_response(sock)
 
-        self.assertEqual(response, "SIP/2.0 202 Accepted\r\nContent-Length: 2\r\n\r\nok")
+        self.assertEqual(
+            response, "SIP/2.0 202 Accepted\r\nContent-Length: 2\r\n\r\nok"
+        )
 
     def test_recv_returns_provisional_response_when_nothing_follows(self) -> None:
         sock = _FakeSocket([b"SIP/2.0 100 Trying\r\nContent-Length: 0\r\n\r\n"])
@@ -195,29 +197,51 @@ class BptTransportTests(unittest.IsolatedAsyncioTestCase):
 
     def test_send_command_does_not_treat_200_in_reason_as_success(self) -> None:
         config = _make_config()
-        sock = _FakeSocket([b"SIP/2.0 403 Forbidden after 200 attempts\r\nContent-Length: 0\r\n\r\n"])
+        sock = _FakeSocket(
+            [b"SIP/2.0 403 Forbidden after 200 attempts\r\nContent-Length: 0\r\n\r\n"]
+        )
 
-        with patch.object(self.client, "_tls_connect", return_value=sock):
-            with self.assertRaises(api_module.CameAuthError):
-                self.client._send_bpt_xml_command(config, "<xml/>", None)
+        with (
+            patch.object(self.client, "_tls_connect", return_value=sock),
+            self.assertRaises(api_module.CameAuthError),
+        ):
+            self.client._send_bpt_xml_command(config, "<xml/>", None)
 
     def test_sip_status_code_parses_status_line(self) -> None:
         self.assertEqual(api_module._sip_status_code("SIP/2.0 200 OK"), 200)
-        self.assertEqual(api_module._sip_status_code("SIP/2.0 407 Proxy Authentication Required"), 407)
+        self.assertEqual(
+            api_module._sip_status_code("SIP/2.0 407 Proxy Authentication Required"),
+            407,
+        )
         self.assertIsNone(api_module._sip_status_code("No response"))
         self.assertIsNone(api_module._sip_status_code("OPTIONS sip:user@host SIP/2.0"))
 
     def test_digest_prefers_ha1_override_over_password(self) -> None:
         with_override = api_module._digest_response(
-            "user", "password", "realm", "nonce", "REGISTER", "sip:host",
+            "user",
+            "password",
+            "realm",
+            "nonce",
+            "REGISTER",
+            "sip:host",
             ha1_override="0123456789abcdef0123456789abcdef",
         )
         override_only = api_module._digest_response(
-            "user", None, "realm", "nonce", "REGISTER", "sip:host",
+            "user",
+            None,
+            "realm",
+            "nonce",
+            "REGISTER",
+            "sip:host",
             ha1_override="0123456789abcdef0123456789abcdef",
         )
         password_only = api_module._digest_response(
-            "user", "password", "realm", "nonce", "REGISTER", "sip:host",
+            "user",
+            "password",
+            "realm",
+            "nonce",
+            "REGISTER",
+            "sip:host",
         )
 
         self.assertEqual(with_override, override_only)

@@ -430,7 +430,9 @@ class BptResolveConfigTests(unittest.IsolatedAsyncioTestCase):
 
             async def _site_devices(site_id, device_token):
                 if site_id == "dummy-broken-site":
-                    raise CameApiError("device discovery failed for site dummy-broken-site: 403")
+                    raise CameApiError(
+                        "device discovery failed for site dummy-broken-site: 403"
+                    )
                 return [SAMPLE_DEVICE]
 
             client.async_get_site_devices = AsyncMock(side_effect=_site_devices)
@@ -467,7 +469,9 @@ class BptResolveConfigTests(unittest.IsolatedAsyncioTestCase):
         )
         client.async_get_sites = AsyncMock(return_value=[{"Id": "dummy-broken-site"}])
         client.async_get_site_devices = AsyncMock(
-            side_effect=CameApiError("device discovery failed for site dummy-broken-site: 403")
+            side_effect=CameApiError(
+                "device discovery failed for site dummy-broken-site: 403"
+            )
         )
 
         with self.assertRaises(CameApiError) as ctx:

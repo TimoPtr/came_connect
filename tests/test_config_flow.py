@@ -123,7 +123,9 @@ def _user_flow(*, ensure_token=None, get_device_status=None):
     client = MagicMock()
     client.ensure_token = ensure_token or AsyncMock(return_value="dummy-token")
     client.get_device_status = get_device_status or AsyncMock(return_value={})
-    return flow, patch.object(config_flow_module, "CameConnectClient", return_value=client)
+    return flow, patch.object(
+        config_flow_module, "CameConnectClient", return_value=client
+    )
 
 
 def _schema_value(schema, key: str):
@@ -185,7 +187,9 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_user_step_reports_rejected_credentials(self) -> None:
         flow, client_patch = _user_flow(
-            ensure_token=AsyncMock(side_effect=CameAuthError("Invalid CAME Connect credentials"))
+            ensure_token=AsyncMock(
+                side_effect=CameAuthError("Invalid CAME Connect credentials")
+            )
         )
 
         with client_patch:
@@ -196,7 +200,9 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_user_step_reports_unreadable_device(self) -> None:
         flow, client_patch = _user_flow(
-            get_device_status=AsyncMock(side_effect=RuntimeError("No Data from devicestatus"))
+            get_device_status=AsyncMock(
+                side_effect=RuntimeError("No Data from devicestatus")
+            )
         )
 
         with client_patch:
@@ -209,7 +215,9 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
         # e.g. a beta client whose redirect URI can only be changed in Options.
         get_device_status = AsyncMock()
         flow, client_patch = _user_flow(
-            ensure_token=AsyncMock(side_effect=CameApiError("auth-code failed: 400 invalid_request")),
+            ensure_token=AsyncMock(
+                side_effect=CameApiError("auth-code failed: 400 invalid_request")
+            ),
             get_device_status=get_device_status,
         )
 
@@ -226,10 +234,14 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
         with client_patch:
             await flow.async_step_user(dict(USER_INPUT))
 
-        flow._async_abort_entries_match.assert_called_once_with({CONF_DEVICE_ID: DUMMY_DEVICE_ID})
+        flow._async_abort_entries_match.assert_called_once_with(
+            {CONF_DEVICE_ID: DUMMY_DEVICE_ID}
+        )
 
     async def test_stored_bpt_values_are_suggested_not_defaulted(self) -> None:
-        flow = _flow({CONF_BPT_SIP_PASSWORD: DUMMY_PASSWORD, CONF_BPT_SIP_HA1: "dummy-ha1"})
+        flow = _flow(
+            {CONF_BPT_SIP_PASSWORD: DUMMY_PASSWORD, CONF_BPT_SIP_HA1: "dummy-ha1"}
+        )
 
         bpt_schema = flow._build_bpt_schema(flow._current_options(), None)
         advanced = await flow.async_step_bpt_advanced()
@@ -244,7 +256,9 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
             self.assertIs(marker.default, config_flow_module.vol.UNDEFINED)
 
     async def test_emptied_advanced_field_clears_the_stored_value(self) -> None:
-        flow = _flow({CONF_BPT_SIP_PASSWORD: DUMMY_PASSWORD, CONF_BPT_SIP_HA1: "dummy-ha1"})
+        flow = _flow(
+            {CONF_BPT_SIP_PASSWORD: DUMMY_PASSWORD, CONF_BPT_SIP_HA1: "dummy-ha1"}
+        )
 
         # The frontend leaves an emptied optional field out of the submission.
         result = await flow.async_step_bpt_advanced({})

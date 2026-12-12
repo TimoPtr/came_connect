@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
-import unittest
 
 import aiohttp
-
 from _support import ROOT, ensure_custom_component_packages, load_module
 
 ensure_custom_component_packages()
@@ -29,13 +28,13 @@ class _FakeWs:
     def __init__(self, messages: list) -> None:
         self._messages = list(messages)
 
-    async def __aenter__(self) -> "_FakeWs":
+    async def __aenter__(self) -> _FakeWs:
         return self
 
     async def __aexit__(self, *exc) -> bool:
         return False
 
-    def __aiter__(self) -> "_FakeWs":
+    def __aiter__(self) -> _FakeWs:
         return self
 
     async def __anext__(self):
@@ -54,7 +53,9 @@ def _handshake_error(status: int) -> aiohttp.ClientResponseError:
 
 
 class WebsocketClientTests(unittest.IsolatedAsyncioTestCase):
-    def _make_client(self, connect_results: list, **kwargs) -> tuple[CameWebsocketClient, MagicMock]:
+    def _make_client(
+        self, connect_results: list, **kwargs
+    ) -> tuple[CameWebsocketClient, MagicMock]:
         """Build a client whose session yields `connect_results` in order, then stops."""
         session = MagicMock()
         client = CameWebsocketClient(
@@ -81,9 +82,9 @@ class WebsocketClientTests(unittest.IsolatedAsyncioTestCase):
         # Skip the reconnect backoff so the test does not sleep.
         original_wait_for = asyncio.wait_for
 
-        async def _no_wait(awaitable, timeout=None):
+        async def _no_wait(awaitable, **kwargs):
             awaitable.close()
-            raise asyncio.TimeoutError
+            raise TimeoutError
 
         api_module.asyncio.wait_for = _no_wait
         try:
@@ -108,7 +109,9 @@ class WebsocketClientTests(unittest.IsolatedAsyncioTestCase):
         on_reconnect.assert_not_awaited()
 
         on_reconnect = AsyncMock()
-        client, _ = self._make_client([_FakeWs([]), _FakeWs([])], on_reconnect=on_reconnect)
+        client, _ = self._make_client(
+            [_FakeWs([]), _FakeWs([])], on_reconnect=on_reconnect
+        )
         await self._run(client)
         on_reconnect.assert_awaited_once()
 

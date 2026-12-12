@@ -50,6 +50,7 @@ WS_LOGGER = logging.getLogger(__name__ + ".ws")
 # a pong is not received in time, which lets us notice half-open connections.
 WS_HEARTBEAT_SECONDS = 30
 
+
 class CameAuthError(Exception):
     """Authentication/authorization failure (bad creds or rejected token)."""
 
@@ -1030,7 +1031,9 @@ class CameConnectClient:
                     if site_id is None:
                         continue
                     try:
-                        devices = await self.async_get_site_devices(site_id, candidate_token)
+                        devices = await self.async_get_site_devices(
+                            site_id, candidate_token
+                        )
                     except CameApiError as err:
                         # One unreadable site must not hide the device in another.
                         last_error = err
@@ -1151,7 +1154,9 @@ class CameConnectClient:
                     if site_id is None:
                         continue
                     try:
-                        devices = await self.async_get_site_devices(site_id, candidate_token)
+                        devices = await self.async_get_site_devices(
+                            site_id, candidate_token
+                        )
                     except CameApiError as err:
                         # One unreadable site must not hide the device in another.
                         last_error = err
@@ -1399,7 +1404,7 @@ class CameConnectClient:
                 if not chunk:
                     break
                 data += chunk
-        except socket.timeout:
+        except TimeoutError:
             pass
         return (data or provisional).decode(errors="replace")
 
@@ -1533,7 +1538,7 @@ class CameWebsocketClient:
         session: aiohttp.ClientSession,
         ws_url: str,
         token_getter: Callable[[], Awaitable[str]],
-        on_event: Callable[[int, Optional[int]], Awaitable[None]],
+        on_event: Callable[[int, int | None], Awaitable[None]],
         on_reconnect: Callable[[], Awaitable[None]] | None = None,
         on_auth_rejected: Callable[[], None] | None = None,
     ):
@@ -1597,7 +1602,9 @@ class CameWebsocketClient:
                         try:
                             await self._on_reconnect()
                         except Exception:
-                            WS_LOGGER.warning("WS resync after reconnect failed", exc_info=True)
+                            WS_LOGGER.warning(
+                                "WS resync after reconnect failed", exc_info=True
+                            )
                     connected_before = True
 
                     async for msg in ws:

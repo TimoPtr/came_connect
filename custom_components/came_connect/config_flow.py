@@ -110,7 +110,9 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user",
-            data_schema=self.add_suggested_values_to_schema(STEP_USER_DATA_SCHEMA, user_input or {}),
+            data_schema=self.add_suggested_values_to_schema(
+                STEP_USER_DATA_SCHEMA, user_input or {}
+            ),
             errors=errors,
         )
 
@@ -408,12 +410,20 @@ class CameConnectOptionsFlow(config_entries.OptionsFlow):
             step_id="bpt_advanced",
             data_schema=vol.Schema(
                 {
-                    self._optional(CONF_BPT_SIP_HA1, current): self._password_selector(),
-                    self._optional(CONF_BPT_DEVICE_TOKEN, current): self._password_selector(),
+                    self._optional(
+                        CONF_BPT_SIP_HA1, current
+                    ): self._password_selector(),
+                    self._optional(
+                        CONF_BPT_DEVICE_TOKEN, current
+                    ): self._password_selector(),
                     self._optional(CONF_BPT_KEYCODE, current): self._text_selector(),
                     self._optional(CONF_BPT_SRC_ADDR, current): self._text_selector(),
-                    self._optional(CONF_BPT_SUBJECT_LABEL, current): self._text_selector(),
-                    self._optional(CONF_BPT_TARGET_USER, current): self._text_selector(),
+                    self._optional(
+                        CONF_BPT_SUBJECT_LABEL, current
+                    ): self._text_selector(),
+                    self._optional(
+                        CONF_BPT_TARGET_USER, current
+                    ): self._text_selector(),
                     self._optional(CONF_BPT_PANEL_ADDR, current): self._text_selector(),
                 }
             ),
