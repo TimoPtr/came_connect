@@ -23,7 +23,7 @@ from .const import (
     PHASE_PARTIAL_OPEN,
     PHASE_STOPPED,
 )
-from .hub import status_data
+from .hub import last_error_code, status_data
 
 # Title-case labels for UI consistency
 _PHASE_LABEL = {
@@ -34,6 +34,10 @@ _PHASE_LABEL = {
     PHASE_STOPPED: "Stopped",
     PHASE_PARTIAL_OPEN: "Partially open",
 }
+
+
+# State of the error sensor when the gate reports that nothing is wrong.
+NO_ERROR_STATE = "None"
 
 
 class _BaseSensor(CoordinatorEntity, SensorEntity):
@@ -130,7 +134,11 @@ class CameLastSeenSensor(_BaseSensor):
 
 
 class CameErrorSensor(_BaseSensor):
-    """Last non-zero error/response code across state slots."""
+    """Last non-zero error/response code across state slots.
+
+    Shows "None" when the gate reports no error, and is unknown only when
+    the gate has not reported any code yet.
+    """
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
@@ -138,16 +146,9 @@ class CameErrorSensor(_BaseSensor):
         super().__init__(coordinator, device_id, "Gate Error", "error")
 
     @property
-    def native_value(self) -> int | None:
-        data = self.coordinator.data or {}
-        states = data.get("States") or []
-        last_nonzero: int | None = None
-        for s in states:
-            for key in ("ErrorCode", "ResponseCode"):
-                val = s.get(key)
-                if isinstance(val, int) and val != 0:
-                    last_nonzero = val
-        return last_nonzero
+    def native_value(self) -> int | str | None:
+        code = last_error_code(self.coordinator.data)
+        return NO_ERROR_STATE if code == 0 else code
 
     @property
     def extra_state_attributes(self) -> dict:
