@@ -133,7 +133,9 @@ class CameConnectOptionsFlow(config_entries.OptionsFlow):
                 or entry.data.get(CONF_REDIRECT_URI)
                 or DEFAULT_REDIRECT_URI
             ),
-            CONF_WEBSOCKET_URL: entry.options.get(CONF_WEBSOCKET_URL, DEFAULT_WEBSOCKET_URL),
+            CONF_WEBSOCKET_URL: entry.options.get(
+                CONF_WEBSOCKET_URL, DEFAULT_WEBSOCKET_URL
+            ),
         }
         for key in BPT_OPTION_KEYS:
             current_options[key] = entry.options.get(key, "")
@@ -214,7 +216,9 @@ class CameConnectOptionsFlow(config_entries.OptionsFlow):
     def _slot_label(slot_sip_user: str, preview: BptSetupPreview | None) -> str:
         if preview is None:
             return slot_sip_user
-        matched = next((slot for slot in preview.slots if slot.sip_user == slot_sip_user), None)
+        matched = next(
+            (slot for slot in preview.slots if slot.sip_user == slot_sip_user), None
+        )
         if matched is None:
             return slot_sip_user
         return f"{matched.subject_label} ({matched.sip_user})"
@@ -246,7 +250,9 @@ class CameConnectOptionsFlow(config_entries.OptionsFlow):
             selected_sip_user = "Not resolved yet"
 
         if len(preview.slots) == 1:
-            discovery_status = "One Mobile App slot was detected and will be used automatically."
+            discovery_status = (
+                "One Mobile App slot was detected and will be used automatically."
+            )
         elif len(preview.slots) > 1:
             discovery_status = f"{len(preview.slots)} Mobile App slots were detected. Choose one below."
         else:
@@ -302,12 +308,12 @@ class CameConnectOptionsFlow(config_entries.OptionsFlow):
         default_sip_user = current_sip_user or (
             preview.selected_slot.sip_user if preview.selected_slot is not None else ""
         )
-        schema[
-            vol.Optional(CONF_BPT_SIP_USER, default=default_sip_user)
-        ] = selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=select_options,
-                mode=selector.SelectSelectorMode.DROPDOWN,
+        schema[vol.Optional(CONF_BPT_SIP_USER, default=default_sip_user)] = (
+            selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=select_options,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
             )
         )
         return vol.Schema(schema)
@@ -331,10 +337,12 @@ class CameConnectOptionsFlow(config_entries.OptionsFlow):
             step_id="cloud",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_REDIRECT_URI, default=current[CONF_REDIRECT_URI]):
-                        self._text_selector(),
-                    vol.Required(CONF_WEBSOCKET_URL, default=current[CONF_WEBSOCKET_URL]):
-                        self._text_selector(),
+                    vol.Required(
+                        CONF_REDIRECT_URI, default=current[CONF_REDIRECT_URI]
+                    ): self._text_selector(),
+                    vol.Required(
+                        CONF_WEBSOCKET_URL, default=current[CONF_WEBSOCKET_URL]
+                    ): self._text_selector(),
                 }
             ),
         )
@@ -350,27 +358,39 @@ class CameConnectOptionsFlow(config_entries.OptionsFlow):
             )
             preview, _ = await self._async_get_bpt_preview(preview_options)
 
-            if preview is not None and len(preview.slots) == 1 and not selected_sip_user:
+            if (
+                preview is not None
+                and len(preview.slots) == 1
+                and not selected_sip_user
+            ):
                 selected_sip_user = preview.slots[0].sip_user
 
             if preview is not None and len(preview.slots) > 1 and not selected_sip_user:
                 errors["base"] = "slot_required"
             else:
                 updates = {
-                    CONF_BPT_SIP_PASSWORD: self._clean(user_input, CONF_BPT_SIP_PASSWORD),
+                    CONF_BPT_SIP_PASSWORD: self._clean(
+                        user_input, CONF_BPT_SIP_PASSWORD
+                    ),
                     CONF_BPT_SIP_USER: selected_sip_user,
                 }
-                return self.async_create_entry(data=self._build_options(updates=updates))
+                return self.async_create_entry(
+                    data=self._build_options(updates=updates)
+                )
 
         preview, discovery_message = await self._async_get_bpt_preview(current)
         return self.async_show_form(
             step_id="bpt",
             data_schema=self._build_bpt_schema(current, preview),
             errors=errors,
-            description_placeholders=self._build_bpt_placeholders(preview, discovery_message),
+            description_placeholders=self._build_bpt_placeholders(
+                preview, discovery_message
+            ),
         )
 
-    async def async_step_bpt_advanced(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_bpt_advanced(
+        self, user_input: dict | None = None
+    ) -> FlowResult:
         if user_input is not None:
             updates = {
                 CONF_BPT_SIP_HA1: self._clean(user_input, CONF_BPT_SIP_HA1),
@@ -399,7 +419,9 @@ class CameConnectOptionsFlow(config_entries.OptionsFlow):
             ),
         )
 
-    async def async_step_disable_bpt(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_disable_bpt(
+        self, user_input: dict | None = None
+    ) -> FlowResult:
         if user_input is not None:
             return self.async_create_entry(data=self._build_options(clear_bpt=True))
 
