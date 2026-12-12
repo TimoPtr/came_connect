@@ -199,7 +199,9 @@ class ConfigFlowTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(client_class.call_args.args[-1], redirect_uri)
-        self.assertEqual(result["options"], {const_module.CONF_REDIRECT_URI: redirect_uri})
+        self.assertEqual(
+            result["options"], {const_module.CONF_REDIRECT_URI: redirect_uri}
+        )
 
     async def test_user_step_reports_rejected_credentials(self) -> None:
         flow, client_patch = _user_flow(

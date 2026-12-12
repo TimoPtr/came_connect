@@ -80,7 +80,12 @@ def install_homeassistant_stubs() -> None:
             }
 
         def async_create_entry(self, *, title, data, options=None):
-            return {"type": "create_entry", "title": title, "data": data, "options": options or {}}
+            return {
+                "type": "create_entry",
+                "title": title,
+                "data": data,
+                "options": options or {},
+            }
 
         def _async_abort_entries_match(self, match_dict=None):
             return None

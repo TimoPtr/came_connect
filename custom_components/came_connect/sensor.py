@@ -22,6 +22,7 @@ from .const import (
     PHASE_OPENING,
     PHASE_STOPPED,
 )
+from .hub import status_data
 
 # Title-case labels for UI consistency
 _PHASE_LABEL = {
@@ -48,9 +49,7 @@ class _BaseSensor(CoordinatorEntity, SensorEntity):
         )
 
     def _raw(self) -> list[int]:
-        data = self.coordinator.data or {}
-        states = data.get("States") or []
-        return (states[2].get("Data") or []) if len(states) >= 3 else []
+        return status_data(self.coordinator.data)
 
     def _phase(self) -> int | None:
         raw = self._raw()

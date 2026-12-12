@@ -21,6 +21,7 @@ from .const import (
     PHASE_OPENING,
     PHASE_STOPPED,
 )
+from .hub import status_data
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,9 +54,7 @@ class CameGateCover(CoordinatorEntity, CoverEntity):
 
     # ---------- helpers ----------
     def _raw(self) -> list[int]:
-        data = self.coordinator.data or {}
-        states = data.get("States") or []
-        return (states[2].get("Data") or []) if len(states) >= 3 else []
+        return status_data(self.coordinator.data)
 
     @staticmethod
     def _pos_from_raw(raw: list[int]) -> int | None:

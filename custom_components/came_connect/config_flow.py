@@ -62,7 +62,9 @@ STEP_USER_DATA_SCHEMA = vol.Schema(
 class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
-    async def _async_validate_input(self, data: dict[str, str], redirect_uri: str) -> str | None:
+    async def _async_validate_input(
+        self, data: dict[str, str], redirect_uri: str
+    ) -> str | None:
         """Return an error key when the credentials or device id are wrong."""
         client = CameConnectClient(
             async_get_clientsession(self.hass),
@@ -106,7 +108,8 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             # The redirect URI must match the one the OAuth client is
             # registered with, so it has to be settable before the first login.
             redirect_uri = (
-                str(user_input.get(CONF_REDIRECT_URI) or "").strip() or DEFAULT_REDIRECT_URI
+                str(user_input.get(CONF_REDIRECT_URI) or "").strip()
+                or DEFAULT_REDIRECT_URI
             )
             error = await self._async_validate_input(data, redirect_uri)
             if error is None:
