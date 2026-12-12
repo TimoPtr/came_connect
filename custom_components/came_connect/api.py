@@ -1606,6 +1606,7 @@ class CameWebsocketClient:
                                 "WS resync after reconnect failed", exc_info=True
                             )
                     connected_before = True
+                    connected_at = time.monotonic()
 
                     async for msg in ws:
                         if msg.type == aiohttp.WSMsgType.TEXT:
@@ -1618,13 +1619,18 @@ class CameWebsocketClient:
                                 WS_LOGGER.warning(
                                     "WS frame parse failed", exc_info=True
                                 )
-                        elif msg.type in (
-                            aiohttp.WSMsgType.CLOSE,
-                            aiohttp.WSMsgType.CLOSED,
-                            aiohttp.WSMsgType.ERROR,
-                        ):
-                            WS_LOGGER.warning("WS closed: %s", msg.type)
+                        elif msg.type == aiohttp.WSMsgType.ERROR:
                             break
+
+                    # `async for` ends silently on a close frame, so say why
+                    # here. A missed heartbeat shows up as a ServerTimeoutError
+                    # ("No PONG received") with close code 1006.
+                    WS_LOGGER.warning(
+                        "WS disconnected after %.0fs (close code %s, error %r); reconnecting",
+                        time.monotonic() - connected_at,
+                        ws.close_code,
+                        ws.exception(),
+                    )
 
             except aiohttp.ClientResponseError as e:
                 WS_LOGGER.warning("WS HTTP error %s: %s", e.status, e)
