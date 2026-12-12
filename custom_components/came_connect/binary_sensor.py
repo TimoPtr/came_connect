@@ -16,6 +16,7 @@ from .const import (
     PHASE_CLOSING,
     PHASE_OPEN,
     PHASE_OPENING,
+    PHASE_PARTIAL_OPEN,
     PHASE_STOPPED,
 )
 from .hub import status_data
@@ -62,7 +63,7 @@ class CameMovingBinarySensor(_BaseBS):
         ph = self._phase()
         if ph in (PHASE_OPENING, PHASE_CLOSING):
             return True
-        if ph in (PHASE_OPEN, PHASE_CLOSED, PHASE_STOPPED):
+        if ph in (PHASE_OPEN, PHASE_CLOSED, PHASE_STOPPED, PHASE_PARTIAL_OPEN):
             return False
         # Unknown phase → unknown
         return None

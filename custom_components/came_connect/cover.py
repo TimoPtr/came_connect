@@ -28,6 +28,7 @@ from .const import (
     PHASE_CLOSING,
     PHASE_OPEN,
     PHASE_OPENING,
+    PHASE_PARTIAL_OPEN,
     PHASE_STOPPED,
 )
 from .hub import status_data
@@ -118,7 +119,7 @@ class CameGateCover(CoordinatorEntity, CoverEntity):
         if new_phase in (PHASE_OPENING, PHASE_CLOSING):
             self._direction = "opening" if new_phase == PHASE_OPENING else "closing"
 
-        elif new_phase in (PHASE_OPEN, PHASE_CLOSED, PHASE_STOPPED):
+        elif new_phase in (PHASE_OPEN, PHASE_CLOSED, PHASE_STOPPED, PHASE_PARTIAL_OPEN):
             # Idle/steady: explicitly no direction
             self._direction = None
 
@@ -157,7 +158,12 @@ class CameGateCover(CoordinatorEntity, CoverEntity):
         """Return True if the gate is fully closed."""
         if self._phase == PHASE_CLOSED:
             return True
-        if self._phase in (PHASE_OPEN, PHASE_OPENING, PHASE_CLOSING):
+        if self._phase in (
+            PHASE_OPEN,
+            PHASE_OPENING,
+            PHASE_CLOSING,
+            PHASE_PARTIAL_OPEN,
+        ):
             return False
         pos = self.current_cover_position
         return None if pos is None else pos == 0
@@ -196,6 +202,7 @@ class CameGateCover(CoordinatorEntity, CoverEntity):
             PHASE_OPENING: "Opening",
             PHASE_CLOSING: "Closing",
             PHASE_STOPPED: "Stopped",
+            PHASE_PARTIAL_OPEN: "Partially open",
         }
         return {
             "phase": self._phase,

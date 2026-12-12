@@ -20,6 +20,7 @@ from .const import (
     PHASE_CLOSING,
     PHASE_OPEN,
     PHASE_OPENING,
+    PHASE_PARTIAL_OPEN,
     PHASE_STOPPED,
 )
 from .hub import status_data
@@ -31,6 +32,7 @@ _PHASE_LABEL = {
     PHASE_OPENING: "Opening",
     PHASE_CLOSING: "Closing",
     PHASE_STOPPED: "Stopped",
+    PHASE_PARTIAL_OPEN: "Partially open",
 }
 
 
