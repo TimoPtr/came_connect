@@ -26,7 +26,7 @@ STATUS_COMMAND_ID = 1
 _FALLBACK_STATUS_INDEX = 2
 
 
-def status_index(states: Any) -> Optional[int]:
+def status_index(states: Any) -> int | None:
     """Return the index of the States entry holding [phase, percent]."""
     if not isinstance(states, list):
         return None
@@ -62,7 +62,7 @@ class CameEventHub:
 
     # --- helpers -------------------------------------------------------------
 
-    def _status_entry(self) -> Dict[str, Any]:
+    def _status_entry(self) -> dict[str, Any]:
         """Return the States entry holding [phase, percent], creating it if needed."""
         states = self._snapshot.get("States")
         index = status_index(states)
@@ -84,7 +84,7 @@ class CameEventHub:
         self._snapshot = dict(js or {})
         entry = self._status_entry()
         try:
-            data: List[int] = entry.get("Data") or []
+            data: list[int] = entry.get("Data") or []
             self._phase = int(data[0]) if len(data) > 0 else PHASE_CLOSED
             self._pos = int(data[1]) if len(data) > 1 else 0
         except Exception:
